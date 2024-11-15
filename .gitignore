@@ -4,6 +4,7 @@ datasets_Dalle_and_others/Dalle 3_hugging face_19k
 ddatasets_Dalle_and_others/face_19k
 datasets_Dalle_and_others/Dalle
 datasets_Dalle_and_others/others
+datasets_Dalle_and_others/GenImage
 
 # Ignore compiled Python files
 __pycache__/
