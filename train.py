@@ -1,3 +1,6 @@
+import sys
+sys.path.append('../../mysoftware')
+
 import os
 import time
 from tensorboardX import SummaryWriter
