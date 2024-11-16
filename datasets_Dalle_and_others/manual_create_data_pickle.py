@@ -23,16 +23,23 @@ def save_paths_to_pickle(paths, output_pickle_path):
         pickle.dump(paths, f)
 
 # Paths to Dalle and others image folders (assuming they are in the same directory as the script)
-Dalle_image_base_dir = os.path.join(os.getcwd(), "Dalle")
-others_image_base_dir = os.path.join(os.getcwd(), "others")
+Dalle_image_base_dir = os.path.join(os.getcwd(), "Dalle", "dalle3_synthbuster_1k")
+print(Dalle_image_base_dir)
+fake_image_base_dir = os.path.join(os.getcwd(), "others", "fake")
+print(fake_image_base_dir)
+real_image_base_dir = os.path.join(os.getcwd(), "others", "real", "imagenet_universalfake_1k")
+print(real_image_base_dir)
 
 # Get the paths for Dalle and others images
 Dalle_image_paths = get_image_paths_from_folders(Dalle_image_base_dir)
-others_image_paths = get_image_paths_from_folders(others_image_base_dir)
+fake_image_paths = get_image_paths_from_folders(fake_image_base_dir)
+real_image_paths = get_image_paths_from_folders(real_image_base_dir)
+
+others_image_paths = fake_image_paths + real_image_paths
 
 # Save the paths to pickle files
-save_paths_to_pickle(Dalle_image_paths,  os.path.join(os.path.dirname(__file__), "Dalle", "train.pickle"))
-save_paths_to_pickle(others_image_paths,  os.path.join(os.path.dirname(__file__), "others", "train.pickle"))
+save_paths_to_pickle(Dalle_image_paths,  os.path.join(os.path.dirname(__file__), "..", "experiments_pickle_files", "Dalle_val.pickle"))
+save_paths_to_pickle(others_image_paths,  os.path.join(os.path.dirname(__file__), "..", "experiments_pickle_files", "others_val.pickle"))
 
 print(f"Dalle images: {len(Dalle_image_paths)}")
 print(f"others images: {len(others_image_paths)}")

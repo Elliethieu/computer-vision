@@ -34,6 +34,8 @@ def get_val_opt():
 
 
 if __name__ == '__main__':
+    start_time = time.time()
+
     opt = TrainOptions().parse()
     val_opt = get_val_opt()
 
@@ -42,8 +44,8 @@ if __name__ == '__main__':
     # Update the options to use the generated pickle paths
     opt.Dalle_pickle_path = Dalle_pickle_path
     opt.others_pickle_path = others_pickle_path
-    val_opt.Dalle_pickle_path = Dalle_pickle_path #Please change it to the appropriate val_Dalle_[experiment].pickle later
-    val_opt.others_pickle_path = others_pickle_path #Please change it to the appropriate val_others_[experiment].pickle later
+    val_opt.Dalle_pickle_path = os.path.join(os.path.dirname(__file__), "experiments_pickle_files", "Dalle_val.pickle")
+    val_opt.others_pickle_path = os.path.join(os.path.dirname(__file__), "experiments_pickle_files", "others_val.pickle")
 
  
     model = Trainer(opt)
@@ -95,4 +97,8 @@ if __name__ == '__main__':
                 print("Early stopping.")
                 break
         model.train()
+
+    end_time = time.time()
+    execution_time = end_time - start_time
+    print(f"Execution time: {execution_time:.2f} seconds")
 
