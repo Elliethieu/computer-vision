@@ -7,7 +7,7 @@ from tensorboardX import SummaryWriter
 
 from datasets_Dalle_and_others.pickle_utils import create_pickle_files_if_needed
 from validate import validate
-from data import create_dataloader
+from data import create_dataloader, create_dataloader_v2
 from networks.trainer import EarlyStopping
 from networks.trainer import Trainer
 from options.train_options import TrainOptions
@@ -44,14 +44,15 @@ if __name__ == '__main__':
     # Update the options to use the generated pickle paths
     opt.Dalle_pickle_path = Dalle_pickle_path
     opt.others_pickle_path = others_pickle_path
-    val_opt.Dalle_pickle_path = os.path.join(os.path.dirname(__file__), "experiments_pickle_files", "Dalle_val.pickle")
-    val_opt.others_pickle_path = os.path.join(os.path.dirname(__file__), "experiments_pickle_files", "others_val.pickle")
+    val_opt.Dalle_pickle_path = os.path.join(os.path.dirname(__file__), "experiments_pickle_files", "Dalle_val_new.pickle")
+    val_opt.others_pickle_path = os.path.join(os.path.dirname(__file__), "experiments_pickle_files", "others_val_new.pickle")
 
  
     model = Trainer(opt)
     
     data_loader = create_dataloader(opt)
     val_loader = create_dataloader(val_opt)
+    val_loader_v2 = create_dataloader_v2(val_opt)
 
     train_writer = SummaryWriter(os.path.join(opt.checkpoints_dir, opt.name, "train"))
     val_writer = SummaryWriter(os.path.join(opt.checkpoints_dir, opt.name, "val"))
@@ -82,7 +83,7 @@ if __name__ == '__main__':
 
         # Validation
         model.eval()
-        ap, r_acc, f_acc, acc = validate(model.model, val_loader)
+        ap, r_acc, f_acc, acc = validate(model.model, val_loader, val_loader_v2)
         val_writer.add_scalar('accuracy', acc, model.total_steps)
         val_writer.add_scalar('ap', ap, model.total_steps)
         print("(Val @ epoch {}) acc: {}; ap: {}".format(epoch, acc, ap))
@@ -101,4 +102,4 @@ if __name__ == '__main__':
     end_time = time.time()
     execution_time = end_time - start_time
     print(f"Execution time: {execution_time:.2f} seconds")
-s
+

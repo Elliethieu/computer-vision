@@ -94,11 +94,83 @@ def calculate_acc(y_true, y_pred, thres):
     return r_acc, f_acc, acc    
 
 
-def validate(model, loader, find_thres=False):
+def validate(model, loader, loader_v2 ,find_thres=False):
 
     with torch.no_grad():
         y_true, y_pred = [], []
+        # # s
+        # image_types = {
+        #     'dalle3': [], 'adm': [], 'biggan': [], 'glide': [],
+        #     'midjourney': [], 'sd_v14': [], 'sd_v15': [],
+        #     'vqdm': [], 'wukong': [], 'real': []
+        # }
+        # image_type_map = {0: 'dalle3', 1: 'adm', 2: 'biggan', 3: 'glide',
+        #                   4: 'midjourney', 5: 'sd_v14', 6: 'sd_v15', 7: 'vqdm',
+        #                   8: 'wukong', 9: 'real'}
+        # # s
         print ("Length of dataset: %d" %(len(loader)))
+        # s
+        y_img_type = []
+        img_types = {'dalle3':{'y_pred':[], 'y_true':[]}, 'ADM':{'y_pred':[], 'y_true':[]}, 'BigGAN':{'y_pred':[], 'y_true':[]},
+                     'glide':{'y_pred':[], 'y_true':[]}, 'midjourney':{'y_pred':[], 'y_true':[]}, 'stable':{'y_pred':[], 'y_true':[]},
+                     'VQDM':{'y_pred':[], 'y_true':[]}, 'wukong':{'y_pred':[], 'y_true':[]}, 'real':{'y_pred':[], 'y_true':[]},
+                     'others':{'y_pred':[], 'y_true':[]}}
+        for img, label, img_type in loader_v2:
+            in_tens = img.cuda()
+            y_pred.extend(model(in_tens).sigmoid().flatten().tolist())
+            y_true.extend(label.flatten().tolist())
+            y_img_type.extend(img_type)
+
+        for i in range(len(y_pred)):
+            if y_img_type[i] == 'dalle3':
+                img_types['dalle3']['y_pred'].append(y_pred[i])
+                img_types['dalle3']['y_true'].append(y_true[i])
+            elif y_img_type[i] == 'ADM':
+                img_types['ADM']['y_pred'].append(y_pred[i])
+                img_types['ADM']['y_true'].append(y_true[i])
+            elif y_img_type[i] == 'BigGAN':
+                img_types['BigGAN']['y_pred'].append(y_pred[i])
+                img_types['BigGAN']['y_true'].append(y_true[i])
+            elif y_img_type[i] == 'glide':
+                img_types['glide']['y_pred'].append(y_pred[i])
+                img_types['glide']['y_true'].append(y_true[i])
+            elif y_img_type[i] == 'midjourney':
+                img_types['midjourney']['y_pred'].append(y_pred[i])
+                img_types['midjourney']['y_true'].append(y_true[i])
+            elif y_img_type[i] == 'stable':
+                img_types['stable']['y_pred'].append(y_pred[i])
+                img_types['stable']['y_true'].append(y_true[i])
+            elif y_img_type[i] == 'VQDM':
+                img_types['VQDM']['y_pred'].append(y_pred[i])
+                img_types['VQDM']['y_true'].append(y_true[i])
+            elif y_img_type[i] == 'wukong':
+                img_types['wukong']['y_pred'].append(y_pred[i])
+                img_types['wukong']['y_true'].append(y_true[i])
+            elif y_img_type[i] == 'real':
+                img_types['real']['y_pred'].append(y_pred[i])
+                img_types['real']['y_true'].append(y_true[i])
+            elif y_img_type[i] == 'others':
+                img_types['others']['y_pred'].append(y_pred[i])
+                img_types['others']['y_true'].append(y_true[i])
+        print('Dalle3 Acc:', accuracy_score(np.array(img_types['dalle3']['y_true']), np.array(img_types['dalle3']['y_pred']) > 0.5))
+        print('ADM Acc:', accuracy_score(np.array(img_types['ADM']['y_true']), np.array(img_types['ADM']['y_pred']) > 0.5))
+        print('BigGAN Acc:', accuracy_score(np.array(img_types['BigGAN']['y_true']), np.array(img_types['BigGAN']['y_pred']) > 0.5))
+        print('Glide Acc:', accuracy_score(np.array(img_types['glide']['y_true']), np.array(img_types['glide']['y_pred']) > 0.5))
+        print('Midjourney Acc:', accuracy_score(np.array(img_types['midjourney']['y_true']), np.array(img_types['midjourney']['y_pred']) > 0.5))
+        print('Stable Diffusion Acc:', accuracy_score(np.array(img_types['stable']['y_true']), np.array(img_types['stable']['y_pred']) > 0.5))
+        print('VQDM Acc:', accuracy_score(np.array(img_types['VQDM']['y_true']), np.array(img_types['VQDM']['y_pred']) > 0.5))
+        print('Wukong Acc:', accuracy_score(np.array(img_types['wukong']['y_true']), np.array(img_types['wukong']['y_pred']) > 0.5))
+        print('Real Acc:', accuracy_score(np.array(img_types['real']['y_true']), np.array(img_types['real']['y_pred']) > 0.5))
+        print('Other Generators Acc:', accuracy_score(np.array(img_types['others']['y_true']), np.array(img_types['others']['y_pred']) > 0.5))
+        # y_pred_v2 = np.array(y_pred)
+        # y_true_v2 = np.array(y_true)
+        # print('ap:', average_precision_score(y_true_v2, y_pred_v2))
+        # print('acc:', calculate_acc(y_true_v2, y_pred_v2, 0.5))
+        # print('-----------')
+        #s
+
+        y_true = []
+        y_pred = []
         for img, label in loader:
             in_tens = img.cuda()
 
@@ -106,6 +178,9 @@ def validate(model, loader, find_thres=False):
             y_true.extend(label.flatten().tolist())
 
     y_true, y_pred = np.array(y_true), np.array(y_pred)
+
+    # print(y_pred.shape)
+    # print(y_true.shape)
 
     # ================== save this if you want to plot the curves =========== # 
     # torch.save( torch.stack( [torch.tensor(y_true), torch.tensor(y_pred)] ),  'baseline_predication_for_pr_roc_curve.pth' )

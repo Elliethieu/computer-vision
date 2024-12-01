@@ -5,6 +5,13 @@ ddatasets_Dalle_and_others/face_19k
 datasets_Dalle_and_others/Dalle
 datasets_Dalle_and_others/others
 datasets_Dalle_and_others/GenImage
+datasets_Dalle_and_others/imagenet
+
+#ignore experiment pickle files
+experiments_pickle_files
+
+#ignore extracted features
+extracted_features
 
 # Ignore compiled Python files
 __pycache__/
