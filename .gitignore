@@ -22,3 +22,12 @@ checkpoints/
 
 # Ignore temporary files
 *.tmp
+
+#ignore WorkLog.docx
+
+WORK LOG.docx
+rclone-v1.68.1-windows-amd64
+rclone.zip
+
+#ignore kaggle download
+datasets_Dalle_and_others/ImageNet_kaggle_download.py
