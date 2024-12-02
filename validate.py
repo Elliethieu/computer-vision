@@ -114,7 +114,7 @@ def validate(model, loader, loader_v2 ,find_thres=False):
         img_types = {'dalle3':{'y_pred':[], 'y_true':[]}, 'ADM':{'y_pred':[], 'y_true':[]}, 'BigGAN':{'y_pred':[], 'y_true':[]},
                      'glide':{'y_pred':[], 'y_true':[]}, 'midjourney':{'y_pred':[], 'y_true':[]}, 'stable':{'y_pred':[], 'y_true':[]},
                      'VQDM':{'y_pred':[], 'y_true':[]}, 'wukong':{'y_pred':[], 'y_true':[]}, 'real':{'y_pred':[], 'y_true':[]},
-                     'others':{'y_pred':[], 'y_true':[]}}
+                     'firefly':{'y_pred':[], 'y_true':[]}, 'guided':{'y_pred':[], 'y_true':[]}, 'ldm':{'y_pred':[], 'y_true':[]}}
         for img, label, img_type in loader_v2:
             in_tens = img.cuda()
             y_pred.extend(model(in_tens).sigmoid().flatten().tolist())
@@ -149,9 +149,15 @@ def validate(model, loader, loader_v2 ,find_thres=False):
             elif y_img_type[i] == 'real':
                 img_types['real']['y_pred'].append(y_pred[i])
                 img_types['real']['y_true'].append(y_true[i])
-            elif y_img_type[i] == 'others':
-                img_types['others']['y_pred'].append(y_pred[i])
-                img_types['others']['y_true'].append(y_true[i])
+            elif y_img_type[i] == 'firefly':
+                img_types['firefly']['y_pred'].append(y_pred[i])
+                img_types['firefly']['y_true'].append(y_true[i])
+            elif y_img_type[i] == 'guided':
+                img_types['guided']['y_pred'].append(y_pred[i])
+                img_types['guided']['y_true'].append(y_true[i])
+            elif y_img_type[i] == 'ldm':
+                img_types['ldm']['y_pred'].append(y_pred[i])
+                img_types['ldm']['y_true'].append(y_true[i])
         print('Dalle3 Acc:', accuracy_score(np.array(img_types['dalle3']['y_true']), np.array(img_types['dalle3']['y_pred']) > 0.5))
         print('ADM Acc:', accuracy_score(np.array(img_types['ADM']['y_true']), np.array(img_types['ADM']['y_pred']) > 0.5))
         print('BigGAN Acc:', accuracy_score(np.array(img_types['BigGAN']['y_true']), np.array(img_types['BigGAN']['y_pred']) > 0.5))
@@ -160,8 +166,10 @@ def validate(model, loader, loader_v2 ,find_thres=False):
         print('Stable Diffusion Acc:', accuracy_score(np.array(img_types['stable']['y_true']), np.array(img_types['stable']['y_pred']) > 0.5))
         print('VQDM Acc:', accuracy_score(np.array(img_types['VQDM']['y_true']), np.array(img_types['VQDM']['y_pred']) > 0.5))
         print('Wukong Acc:', accuracy_score(np.array(img_types['wukong']['y_true']), np.array(img_types['wukong']['y_pred']) > 0.5))
+        print('Firefly Acc:', accuracy_score(np.array(img_types['firefly']['y_true']), np.array(img_types['firefly']['y_pred']) > 0.5))
+        print('Guided Acc:', accuracy_score(np.array(img_types['guided']['y_true']), np.array(img_types['guided']['y_pred']) > 0.5))
+        print('LDM Acc:', accuracy_score(np.array(img_types['ldm']['y_true']), np.array(img_types['ldm']['y_pred']) > 0.5))
         print('Real Acc:', accuracy_score(np.array(img_types['real']['y_true']), np.array(img_types['real']['y_pred']) > 0.5))
-        print('Other Generators Acc:', accuracy_score(np.array(img_types['others']['y_true']), np.array(img_types['others']['y_pred']) > 0.5))
         # y_pred_v2 = np.array(y_pred)
         # y_true_v2 = np.array(y_true)
         # print('ap:', average_precision_score(y_true_v2, y_pred_v2))

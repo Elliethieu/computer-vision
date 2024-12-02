@@ -5,6 +5,71 @@ print(os.cpu_count()) #I have 8 cpus on my Thinkpad
 import torch
 print(torch.cuda.is_available())
 '''
-
+'''
 import os
-print(os.path.join(os.path.dirname(__file__), "experiments_pickle_files", "Dalle_val.pickle"))
+print(os.path.join(os.path.dirname(__file__), "experiments_pickle_files", "Dalle_val.pickle"))'''
+
+'''
+import numpy as np
+
+final_file = './extracted_features/Dalle3_huggingface_19k_features.npy'
+file_1  = './extracted_features/features_chunk_0.npy'
+file_2  = './extracted_features/features_chunk_5000.npy'
+other_file= './extracted_features/Dalle3_huggingface_19k_features_fixed.npy'
+
+
+# Example: Re-saving the merged file
+import numpy as np
+
+final_features = np.memmap('./extracted_features/Dalle3_huggingface_19k_features.npy', dtype='float32', mode='r')
+np.save('./extracted_features/Dalle3_huggingface_19k_features_fixed.npy', final_features)
+
+
+# Load the file
+try:
+    features = np.load(other_file, mmap_mode='r', allow_pickle=False)  # Use mmap_mode='r' to avoid loading all into memory
+    print(f"Loaded features with shape: {features.shape}")
+except Exception as e:
+    print(f"Error loading the file: {e}")
+'''
+'''
+import numpy as np
+
+# Path to the file
+memmap_file = './extracted_features/Dalle3_huggingface_19k_features.npy'
+
+# Load the flat array
+final_features = np.memmap(memmap_file, dtype='float32', mode='r')
+
+# Expected dimensions
+num_samples = 19024  # Replace with actual number of samples
+feature_dim = 768    # Replace with actual feature dimension
+
+# Reshape into 2D matrix
+reshaped_features = final_features.reshape((num_samples, feature_dim))
+
+# Save the reshaped matrix as a proper .npy file
+fixed_file = './extracted_features/Dalle3_huggingface_19k_features_fixed.npy'
+np.save(fixed_file, reshaped_features)
+
+print(f"Reshaped and saved features to {fixed_file} with shape: {reshaped_features.shape}")
+
+    
+'''
+
+
+from PIL import Image, UnidentifiedImageError
+import os
+
+def validate_images(directory):
+    for root, _, files in os.walk(directory):
+        for file in files:
+            file_path = os.path.join(root, file)
+            try:
+                with Image.open(file_path) as img:
+                    img.verify()  # Verify image integrity
+            except (UnidentifiedImageError, IOError):
+                print(f"Invalid image found and removed: {file_path}")
+                os.remove(file_path)
+
+validate_images('/nobackup/thieu/UniversalFakeDetect/datasets_Dalle_and_others/GenImage')

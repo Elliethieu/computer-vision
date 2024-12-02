@@ -166,8 +166,12 @@ class DalleOthersDataset_v2(Dataset):
             img_type = 'wukong'
         elif 'real' in img_path:
             img_type = 'real'
-        else:
-            img_type = 'others'
+        elif 'firefly' in img_path:
+            img_type = 'firefly'
+        elif 'guided' in img_path:
+            img_type = 'guided'
+        elif 'ldm' in img_path:
+            img_type = 'ldm'
         return img, label, img_type
 
 

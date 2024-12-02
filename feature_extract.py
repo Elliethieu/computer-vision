@@ -1,14 +1,11 @@
-import sys
-#sys.path.append('../../mysoftware')
-
 import os
 import torch
 import numpy as np
-
 from torch.utils.data import DataLoader
 from options.train_options import TrainOptions
 from networks.trainer import Trainer
 from data.feature_dataloader import create_feature_dataloader
+
 
 def get_val_opt(data_path):
     val_opt = TrainOptions().parse(print_options=False)
@@ -24,9 +21,10 @@ def get_val_opt(data_path):
     val_opt.arch = 'CLIP:ViT-L/14'
     return val_opt
 
-def save_features_memmap(data_loader, model, save_dir, save_file, feature_dim, device):
+
+def save_features(data_loader, model, save_dir, save_file, feature_dim, device):
     """
-    Extract features and save them incrementally into a single .npy file using memmap.
+    Extract features and save them directly into a single .npy file.
 
     Args:
         data_loader (DataLoader): DataLoader for the dataset.
@@ -36,7 +34,6 @@ def save_features_memmap(data_loader, model, save_dir, save_file, feature_dim, d
         feature_dim (int): Dimensionality of the features output by the model.
         device (torch.device): Device to use (GPU or CPU).
     """
-
     # Ensure save directory exists
     os.makedirs(save_dir, exist_ok=True)
     save_path = os.path.join(save_dir, save_file)
@@ -45,8 +42,8 @@ def save_features_memmap(data_loader, model, save_dir, save_file, feature_dim, d
     total_samples = len(data_loader.dataset)
     print(f"Total samples: {total_samples}")
 
-    # Create a memory-mapped file for incremental saving
-    feature_matrix = np.memmap(save_path, dtype='float32', mode='w+', shape=(total_samples, feature_dim))
+    # Initialize an empty numpy array in memory
+    feature_matrix = np.zeros((total_samples, feature_dim), dtype='float32')
 
     with torch.no_grad():
         offset = 0  # Track the row index for writing features
@@ -57,7 +54,7 @@ def save_features_memmap(data_loader, model, save_dir, save_file, feature_dim, d
             # Extract features
             features = model.model(images, return_feature=True).cpu().numpy()
 
-            # Write features directly to the memory-mapped file
+            # Write features to the array
             batch_size = features.shape[0]
             feature_matrix[offset:offset + batch_size, :] = features
             offset += batch_size
@@ -65,8 +62,8 @@ def save_features_memmap(data_loader, model, save_dir, save_file, feature_dim, d
             # Print progress
             print(f"Processed batch {i + 1}/{len(data_loader)}, saved {offset} images' features")
 
-    # Flush changes to disk
-    feature_matrix.flush()
+    # Save the final feature matrix as a .npy file
+    np.save(save_path, feature_matrix)
     print(f"Final feature matrix saved to {save_path}")
 
 
@@ -76,12 +73,12 @@ if __name__ == '__main__':
     print(f"Using device: {device}")
 
     # Path to the dataset
-    data_path = './datasets_Dalle_and_others/others/fake/ADM_2k'#/path/to/your/data'
+    data_path = './datasets_Dalle_and_others/GenImage/stable_diffusion_v_1_4/imagenet_ai_0419_sdv4/train/ai'
     save_dir = './extracted_features'
-    save_file = 'trial_features_2.npy'
+    save_file = 'stable_diffusion_v_1_4_features.npy'
 
     # Define feature dimensionality based on your model
-    feature_dim = 768  # Example: 512-dimensional features
+    feature_dim = 768  # Example: 768-dimensional features
 
     # Parse options and set up the environment
     val_opt = get_val_opt(data_path)
@@ -92,12 +89,14 @@ if __name__ == '__main__':
     model.return_feature = True
 
     # Create data loader
-    
     data_loader = create_feature_dataloader(data_path=data_path, batch_size=32, num_workers=4)
 
-    # Save features incrementally
-    save_features_memmap(data_loader, model, save_dir, save_file, feature_dim, device)
+    # Save features directly to .npy
+    save_features(data_loader, model, save_dir, save_file, feature_dim, device)
 
-'''#load the saved features
-features = np.load(os.path.join(save_dir, save_file))
-print(features.shape)  # (num_images, feature_dim)'''
+    # Load and validate the saved features
+    try:
+        features = np.load(os.path.join(save_dir, save_file))
+        print(f"Loaded features with shape: {features.shape}")
+    except Exception as e:
+        print(f"Error loading the saved features: {e}")
