@@ -6,6 +6,13 @@ from options.train_options import TrainOptions
 from networks.trainer import Trainer
 from data.feature_dataloader import create_feature_dataloader
 
+def list_directories(path):
+    directories = []
+    for root, dirs, files in os.walk(path):
+        for dir_name in dirs:
+            directories.append(os.path.join(root, dir_name))
+    return directories
+
 
 def get_val_opt(data_path):
     val_opt = TrainOptions().parse(print_options=False)
@@ -68,35 +75,48 @@ def save_features(data_loader, model, save_dir, save_file, feature_dim, device):
 
 
 if __name__ == '__main__':
+    # get test data_paths from fake folder:
+    path = '/nobackup/thieu/UniversalFakeDetect/datasets_Dalle_and_others/Dalle/Dalle3_huggingface_19k'  # Replace with your folder path
+    #directories = list_directories(path)
+    directories = [path]
+    print(directories)
+    
+    
     # Check for GPU availability
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print(f"Using device: {device}")
 
-    # Path to the dataset
-    data_path = './datasets_Dalle_and_others/GenImage/stable_diffusion_v_1_4/imagenet_ai_0419_sdv4/train/ai'
+    # Set save directory
     save_dir = './extracted_features'
-    save_file = 'stable_diffusion_v_1_4_features.npy'
+
 
     # Define feature dimensionality based on your model
     feature_dim = 768  # Example: 768-dimensional features
 
-    # Parse options and set up the environment
-    val_opt = get_val_opt(data_path)
 
-    # Initialize model directly
-    model = Trainer(val_opt)
-    model.eval()
-    model.return_feature = True
+    for data_path in directories:
+        print(f"Processing folder: {data_path}")
 
-    # Create data loader
-    data_loader = create_feature_dataloader(data_path=data_path, batch_size=32, num_workers=4)
+        # Parse options and set up the environment
+        val_opt = get_val_opt(data_path)
 
-    # Save features directly to .npy
-    save_features(data_loader, model, save_dir, save_file, feature_dim, device)
+        # Initialize model directly
+        model = Trainer(val_opt)
+        model.eval()
+        model.return_feature = True
 
-    # Load and validate the saved features
-    try:
-        features = np.load(os.path.join(save_dir, save_file))
-        print(f"Loaded features with shape: {features.shape}")
-    except Exception as e:
-        print(f"Error loading the saved features: {e}")
+        # Create data loader
+        data_loader = create_feature_dataloader(data_path=data_path, batch_size=32, num_workers=4)
+
+        #save feature 
+        save_file = f"{os.path.basename(data_path)}.npy"
+        save_path = os.path.join(save_dir, save_file)
+        save_features(data_loader, model, save_dir, save_file, feature_dim, device)
+        print(f"Saved features to {save_path}")
+
+        # Load and validate the saved features
+        try:
+            features = np.load(save_path)
+            print(f"Loaded features with shape: {features.shape}")
+        except Exception as e:
+            print(f"Error loading the saved features: {e}")

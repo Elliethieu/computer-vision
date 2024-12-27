@@ -111,10 +111,13 @@ def validate(model, loader, loader_v2 ,find_thres=False):
         print ("Length of dataset: %d" %(len(loader)))
         # s
         y_img_type = []
+        
         img_types = {'dalle3':{'y_pred':[], 'y_true':[]}, 'ADM':{'y_pred':[], 'y_true':[]}, 'BigGAN':{'y_pred':[], 'y_true':[]},
-                     'glide':{'y_pred':[], 'y_true':[]}, 'midjourney':{'y_pred':[], 'y_true':[]}, 'stable':{'y_pred':[], 'y_true':[]},
+                     'glide_50_27_universalfake_1k':{'y_pred':[], 'y_true':[]}, 'glide_100_10_universalfake_1k':{'y_pred':[], 'y_true':[]}, 'glide_100_27_universalfake_1k':{'y_pred':[], 'y_true':[]}, 
+                     'glide_synthbuster_1k':{'y_pred':[], 'y_true':[]}, 'midjourney':{'y_pred':[], 'y_true':[]}, 'stable-diffusion-1-3_synthbuster_1k':{'y_pred':[], 'y_true':[]},
+                     'stable-diffusion-1-4_synthbuster_1k':{'y_pred':[], 'y_true':[]}, 'stable-diffusion-2_synthbuster_1k':{'y_pred':[], 'y_true':[]}, 'stable-diffusion-xl_synthbuster_1k':{'y_pred':[], 'y_true':[]},
                      'VQDM':{'y_pred':[], 'y_true':[]}, 'wukong':{'y_pred':[], 'y_true':[]}, 'real':{'y_pred':[], 'y_true':[]},
-                     'firefly':{'y_pred':[], 'y_true':[]}, 'guided':{'y_pred':[], 'y_true':[]}, 'ldm':{'y_pred':[], 'y_true':[]}}
+                     'firefly':{'y_pred':[], 'y_true':[]}, 'guided':{'y_pred':[], 'y_true':[]}, 'ldm_100_universalfake_1k':{'y_pred':[], 'y_true':[]}, 'ldm_200_cfg_universalfake_1k':{'y_pred':[], 'y_true':[]}, 'ldm_200_universalfake_1k':{'y_pred':[], 'y_true':[]}}
         for img, label, img_type in loader_v2:
             in_tens = img.cuda()
             y_pred.extend(model(in_tens).sigmoid().flatten().tolist())
@@ -131,15 +134,33 @@ def validate(model, loader, loader_v2 ,find_thres=False):
             elif y_img_type[i] == 'BigGAN':
                 img_types['BigGAN']['y_pred'].append(y_pred[i])
                 img_types['BigGAN']['y_true'].append(y_true[i])
-            elif y_img_type[i] == 'glide':
-                img_types['glide']['y_pred'].append(y_pred[i])
-                img_types['glide']['y_true'].append(y_true[i])
+            elif y_img_type[i] == 'glide_50_27_universalfake_1k':
+                img_types['glide_50_27_universalfake_1k']['y_pred'].append(y_pred[i])
+                img_types['glide_50_27_universalfake_1k']['y_true'].append(y_true[i])
+            elif y_img_type[i] == 'glide_100_10_universalfake_1k':
+                img_types['glide_100_10_universalfake_1k']['y_pred'].append(y_pred[i])
+                img_types['glide_100_10_universalfake_1k']['y_true'].append(y_true[i])
+            elif y_img_type[i] == 'glide_100_27_universalfake_1k':
+                img_types['glide_100_27_universalfake_1k']['y_pred'].append(y_pred[i])
+                img_types['glide_100_27_universalfake_1k']['y_true'].append(y_true[i])
+            elif y_img_type[i] == 'glide_synthbuster_1k':
+                img_types['glide_synthbuster_1k']['y_pred'].append(y_pred[i])
+                img_types['glide_synthbuster_1k']['y_true'].append(y_true[i])
             elif y_img_type[i] == 'midjourney':
                 img_types['midjourney']['y_pred'].append(y_pred[i])
                 img_types['midjourney']['y_true'].append(y_true[i])
-            elif y_img_type[i] == 'stable':
-                img_types['stable']['y_pred'].append(y_pred[i])
-                img_types['stable']['y_true'].append(y_true[i])
+            elif y_img_type[i] == 'stable-diffusion-1-3_synthbuster_1k':
+                img_types['stable-diffusion-1-3_synthbuster_1k']['y_pred'].append(y_pred[i])
+                img_types['stable-diffusion-1-3_synthbuster_1k']['y_true'].append(y_true[i])
+            elif y_img_type[i] == 'stable-diffusion-1-4_synthbuster_1k':
+                img_types['stable-diffusion-1-4_synthbuster_1k']['y_pred'].append(y_pred[i])
+                img_types['stable-diffusion-1-4_synthbuster_1k']['y_true'].append(y_true[i])
+            elif y_img_type[i] == 'stable-diffusion-2_synthbuster_1k':
+                img_types['stable-diffusion-2_synthbuster_1k']['y_pred'].append(y_pred[i])
+                img_types['stable-diffusion-2_synthbuster_1k']['y_true'].append(y_true[i])
+            elif y_img_type[i] == 'stable-diffusion-xl_synthbuster_1k':
+                img_types['stable-diffusion-xl_synthbuster_1k']['y_pred'].append(y_pred[i])
+                img_types['stable-diffusion-xl_synthbuster_1k']['y_true'].append(y_true[i])
             elif y_img_type[i] == 'VQDM':
                 img_types['VQDM']['y_pred'].append(y_pred[i])
                 img_types['VQDM']['y_true'].append(y_true[i])
@@ -155,23 +176,97 @@ def validate(model, loader, loader_v2 ,find_thres=False):
             elif y_img_type[i] == 'guided':
                 img_types['guided']['y_pred'].append(y_pred[i])
                 img_types['guided']['y_true'].append(y_true[i])
-            elif y_img_type[i] == 'ldm':
-                img_types['ldm']['y_pred'].append(y_pred[i])
-                img_types['ldm']['y_true'].append(y_true[i])
+            elif y_img_type[i] == 'ldm_100_universalfake_1k':
+                img_types['ldm_100_universalfake_1k']['y_pred'].append(y_pred[i])
+                img_types['ldm_100_universalfake_1k']['y_true'].append(y_true[i])
+            elif y_img_type[i] == 'ldm_200_cfg_universalfake_1k':
+                img_types['ldm_200_cfg_universalfake_1k']['y_pred'].append(y_pred[i])
+                img_types['ldm_200_cfg_universalfake_1k']['y_true'].append(y_true[i])
+            elif y_img_type[i] == 'ldm_200_universalfake_1k':
+                img_types['ldm_200_universalfake_1k']['y_pred'].append(y_pred[i])
+                img_types['ldm_200_universalfake_1k']['y_true'].append(y_true[i])
+
+        # print individual acc
         print('Dalle3 Acc:', accuracy_score(np.array(img_types['dalle3']['y_true']), np.array(img_types['dalle3']['y_pred']) > 0.5))
+
         print('ADM Acc:', accuracy_score(np.array(img_types['ADM']['y_true']), np.array(img_types['ADM']['y_pred']) > 0.5))
+
         print('BigGAN Acc:', accuracy_score(np.array(img_types['BigGAN']['y_true']), np.array(img_types['BigGAN']['y_pred']) > 0.5))
-        print('Glide Acc:', accuracy_score(np.array(img_types['glide']['y_true']), np.array(img_types['glide']['y_pred']) > 0.5))
+
+        print('glide_50_27_universalfake_1k Acc:', accuracy_score(np.array(img_types['glide_50_27_universalfake_1k']['y_true']), np.array(img_types['glide_50_27_universalfake_1k']['y_pred']) > 0.5))
+        print('glide_100_10_universalfake_1k Acc:', accuracy_score(np.array(img_types['glide_100_10_universalfake_1k']['y_true']), np.array(img_types['glide_100_10_universalfake_1k']['y_pred']) > 0.5))
+        print('glide_100_27_universalfake_1k Acc:', accuracy_score(np.array(img_types['glide_100_27_universalfake_1k']['y_true']), np.array(img_types['glide_100_27_universalfake_1k']['y_pred']) > 0.5))
+        print('glide_synthbuster_1k Acc:', accuracy_score(np.array(img_types['glide_synthbuster_1k']['y_true']), np.array(img_types['glide_synthbuster_1k']['y_pred']) > 0.5))
+
         print('Midjourney Acc:', accuracy_score(np.array(img_types['midjourney']['y_true']), np.array(img_types['midjourney']['y_pred']) > 0.5))
-        print('Stable Diffusion Acc:', accuracy_score(np.array(img_types['stable']['y_true']), np.array(img_types['stable']['y_pred']) > 0.5))
+
+        print('stable-diffusion-1-3_synthbuster_1k Acc:', accuracy_score(np.array(img_types['stable-diffusion-1-3_synthbuster_1k']['y_true']), np.array(img_types['stable-diffusion-1-3_synthbuster_1k']['y_pred']) > 0.5))
+        print('stable-diffusion-1-4_synthbuster_1k Acc:', accuracy_score(np.array(img_types['stable-diffusion-1-4_synthbuster_1k']['y_true']), np.array(img_types['stable-diffusion-1-4_synthbuster_1k']['y_pred']) > 0.5))
+        print('stable-diffusion-2_synthbuster_1k Acc:', accuracy_score(np.array(img_types['stable-diffusion-2_synthbuster_1k']['y_true']), np.array(img_types['stable-diffusion-2_synthbuster_1k']['y_pred']) > 0.5))
+        print('stable-diffusion-xl_synthbuster_1k Acc:', accuracy_score(np.array(img_types['stable-diffusion-xl_synthbuster_1k']['y_true']), np.array(img_types['stable-diffusion-xl_synthbuster_1k']['y_pred']) > 0.5))
+
         print('VQDM Acc:', accuracy_score(np.array(img_types['VQDM']['y_true']), np.array(img_types['VQDM']['y_pred']) > 0.5))
+
         print('Wukong Acc:', accuracy_score(np.array(img_types['wukong']['y_true']), np.array(img_types['wukong']['y_pred']) > 0.5))
+
         print('Firefly Acc:', accuracy_score(np.array(img_types['firefly']['y_true']), np.array(img_types['firefly']['y_pred']) > 0.5))
+
         print('Guided Acc:', accuracy_score(np.array(img_types['guided']['y_true']), np.array(img_types['guided']['y_pred']) > 0.5))
-        print('LDM Acc:', accuracy_score(np.array(img_types['ldm']['y_true']), np.array(img_types['ldm']['y_pred']) > 0.5))
+
+        print('ldm_100_universalfake_1k Acc:', accuracy_score(np.array(img_types['ldm_100_universalfake_1k']['y_true']), np.array(img_types['ldm_100_universalfake_1k']['y_pred']) > 0.5))
+        print('ldm_200_cfg_universalfake_1k Acc:', accuracy_score(np.array(img_types['ldm_200_cfg_universalfake_1k']['y_true']), np.array(img_types['ldm_200_cfg_universalfake_1k']['y_pred']) > 0.5))
+        print('ldm_200_universalfake_1k Acc:', accuracy_score(np.array(img_types['ldm_200_universalfake_1k']['y_true']), np.array(img_types['ldm_200_universalfake_1k']['y_pred']) > 0.5))
+
         print('Real Acc:', accuracy_score(np.array(img_types['real']['y_true']), np.array(img_types['real']['y_pred']) > 0.5))
+
+        # print individual ap
+        print('AP (Dalle3, ADM)', average_precision_score(np.array(img_types['dalle3']['y_true'] + img_types['ADM']['y_true']), np.array(img_types['dalle3']['y_pred'] + img_types['ADM']['y_pred'])))
+
+        print('AP (Dalle3, BigGAN)', average_precision_score(np.array(img_types['dalle3']['y_true'] + img_types['BigGAN']['y_true']), np.array(img_types['dalle3']['y_pred'] + img_types['BigGAN']['y_pred'])))
+
+        print('AP (Dalle3, glide_50_27_universalfake_1k)', average_precision_score(np.array(img_types['dalle3']['y_true'] + img_types['glide_50_27_universalfake_1k']['y_true']), np.array(img_types['dalle3']['y_pred'] + img_types['glide_50_27_universalfake_1k']['y_pred'])))
+        print('AP (Dalle3, glide_100_10_universalfake_1k)', average_precision_score(np.array(img_types['dalle3']['y_true'] + img_types['glide_100_10_universalfake_1k']['y_true']), np.array(img_types['dalle3']['y_pred'] + img_types['glide_100_10_universalfake_1k']['y_pred'])))
+        print('AP (Dalle3, glide_100_27_universalfake_1k)', average_precision_score(np.array(img_types['dalle3']['y_true'] + img_types['glide_100_27_universalfake_1k']['y_true']), np.array(img_types['dalle3']['y_pred'] + img_types['glide_100_27_universalfake_1k']['y_pred'])))
+        print('AP (Dalle3, glide_synthbuster_1k)', average_precision_score(np.array(img_types['dalle3']['y_true'] + img_types['glide_synthbuster_1k']['y_true']), np.array(img_types['dalle3']['y_pred'] + img_types['glide_synthbuster_1k']['y_pred'])))
+
+        print('AP (Dalle3, Midjourney)', average_precision_score(np.array(img_types['dalle3']['y_true'] + img_types['midjourney']['y_true']), np.array(img_types['dalle3']['y_pred'] + img_types['midjourney']['y_pred'])))
+
+        print('AP (Dalle3, stable-diffusion-1-3_synthbuster_1k)', average_precision_score(np.array(img_types['dalle3']['y_true'] + img_types['stable-diffusion-1-3_synthbuster_1k']['y_true']), np.array(img_types['dalle3']['y_pred'] + img_types['stable-diffusion-1-3_synthbuster_1k']['y_pred'])))
+        print('AP (Dalle3, stable-diffusion-1-4_synthbuster_1k)', average_precision_score(np.array(img_types['dalle3']['y_true'] + img_types['stable-diffusion-1-4_synthbuster_1k']['y_true']), np.array(img_types['dalle3']['y_pred'] + img_types['stable-diffusion-1-4_synthbuster_1k']['y_pred'])))
+        print('AP (Dalle3, stable-diffusion-2_synthbuster_1k)', average_precision_score(np.array(img_types['dalle3']['y_true'] + img_types['stable-diffusion-2_synthbuster_1k']['y_true']), np.array(img_types['dalle3']['y_pred'] + img_types['stable-diffusion-2_synthbuster_1k']['y_pred'])))
+        print('AP (Dalle3, stable-diffusion-xl_synthbuster_1k)', average_precision_score(np.array(img_types['dalle3']['y_true'] + img_types['stable-diffusion-xl_synthbuster_1k']['y_true']), np.array(img_types['dalle3']['y_pred'] + img_types['stable-diffusion-xl_synthbuster_1k']['y_pred'])))
+
+        print('AP (Dalle3, VQDM)', average_precision_score(np.array(img_types['dalle3']['y_true'] + img_types['VQDM']['y_true']), np.array(img_types['dalle3']['y_pred'] + img_types['VQDM']['y_pred'])))
+
+        print('AP (Dalle3, Wukong)', average_precision_score(np.array(img_types['dalle3']['y_true'] + img_types['wukong']['y_true']), np.array(img_types['dalle3']['y_pred'] + img_types['wukong']['y_pred'])))
+
+        print('AP (Dalle3, Firefly)', average_precision_score(np.array(img_types['dalle3']['y_true'] + img_types['firefly']['y_true']), np.array(img_types['dalle3']['y_pred'] + img_types['firefly']['y_pred'])))
+
+        print('AP (Dalle3, Guided)', average_precision_score(np.array(img_types['dalle3']['y_true'] + img_types['guided']['y_true']), np.array(img_types['dalle3']['y_pred'] + img_types['guided']['y_pred'])))
+
+        print('AP (Dalle3, ldm_100_universalfake_1k)', average_precision_score(np.array(img_types['dalle3']['y_true'] + img_types['ldm_100_universalfake_1k']['y_true']), np.array(img_types['dalle3']['y_pred'] + img_types['ldm_100_universalfake_1k']['y_pred'])))
+        print('AP (Dalle3, ldm_200_cfg_universalfake_1k)', average_precision_score(np.array(img_types['dalle3']['y_true'] + img_types['ldm_200_cfg_universalfake_1k']['y_true']), np.array(img_types['dalle3']['y_pred'] + img_types['ldm_200_cfg_universalfake_1k']['y_pred'])))
+        print('AP (Dalle3, ldm_200_universalfake_1k)', average_precision_score(np.array(img_types['dalle3']['y_true'] + img_types['ldm_200_universalfake_1k']['y_true']), np.array(img_types['dalle3']['y_pred'] + img_types['ldm_200_universalfake_1k']['y_pred'])))
+
+        print('AP (Dalle3, Real)', average_precision_score(np.array(img_types['dalle3']['y_true'] + img_types['real']['y_true']), np.array(img_types['dalle3']['y_pred'] + img_types['real']['y_pred'])))
+
+        # print('------')
+        # print('Dalle3 Acc:', accuracy_score(np.array(img_types['dalle3']['y_true']), np.array(img_types['dalle3']['y_pred']) > find_best_threshold(np.array(img_types['dalle3']['y_true']), np.array(img_types['dalle3']['y_pred']))))
+        # print('ADM Acc:', accuracy_score(np.array(img_types['ADM']['y_true']), np.array(img_types['ADM']['y_pred']) > find_best_threshold(np.array(img_types['ADM']['y_true']), np.array(img_types['ADM']['y_pred']))))
+        # print('BigGAN Acc:', accuracy_score(np.array(img_types['BigGAN']['y_true']), np.array(img_types['BigGAN']['y_pred']) > find_best_threshold(np.array(img_types['BigGAN']['y_true']), np.array(img_types['BigGAN']['y_pred']))))
+        # print('Glide Acc:', accuracy_score(np.array(img_types['glide']['y_true']), np.array(img_types['glide']['y_pred']) > find_best_threshold(np.array(img_types['glide']['y_true']), np.array(img_types['glide']['y_pred']))))
+        # print('Midjourney Acc:', accuracy_score(np.array(img_types['midjourney']['y_true']), np.array(img_types['midjourney']['y_pred']) > find_best_threshold(np.array(img_types['midjourney']['y_true']), np.array(img_types['midjourney']['y_pred']))))
+        # print('Stable Diffusion Acc:', accuracy_score(np.array(img_types['stable']['y_true']), np.array(img_types['stable']['y_pred']) > find_best_threshold(np.array(img_types['stable']['y_true']), np.array(img_types['stable']['y_pred']))))
+        # print('VQDM Acc:', accuracy_score(np.array(img_types['VQDM']['y_true']), np.array(img_types['VQDM']['y_pred']) > find_best_threshold(np.array(img_types['VQDM']['y_true']), np.array(img_types['VQDM']['y_pred']))))
+        # print('Wukong Acc:', accuracy_score(np.array(img_types['wukong']['y_true']), np.array(img_types['wukong']['y_pred']) > find_best_threshold(np.array(img_types['wukong']['y_true']), np.array(img_types['wukong']['y_pred']))))
+        # print('Firefly Acc:', accuracy_score(np.array(img_types['firefly']['y_true']), np.array(img_types['firefly']['y_pred']) > find_best_threshold(np.array(img_types['firefly']['y_true']), np.array(img_types['firefly']['y_pred']))))
+        # print('Guided Acc:', accuracy_score(np.array(img_types['guided']['y_true']), np.array(img_types['guided']['y_pred']) > find_best_threshold(np.array(img_types['guided']['y_true']), np.array(img_types['guided']['y_pred']))))
+        # print('LDM Acc:', accuracy_score(np.array(img_types['ldm']['y_true']), np.array(img_types['ldm']['y_pred']) > find_best_threshold(np.array(img_types['ldm']['y_true']), np.array(img_types['ldm']['y_pred']))))
+        # print('Real Acc:', accuracy_score(np.array(img_types['real']['y_true']), np.array(img_types['real']['y_pred']) > find_best_threshold(np.array(img_types['real']['y_true']), np.array(img_types['real']['y_pred']))))
         # y_pred_v2 = np.array(y_pred)
         # y_true_v2 = np.array(y_true)
+        # print('Acc:', accuracy_score(y_true_v2, y_pred_v2 > find_best_threshold(y_true_v2, y_pred_v2)))
+        # print('------')
         # print('ap:', average_precision_score(y_true_v2, y_pred_v2))
         # print('acc:', calculate_acc(y_true_v2, y_pred_v2, 0.5))
         # print('-----------')

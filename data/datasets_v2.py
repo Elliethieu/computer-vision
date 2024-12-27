@@ -154,24 +154,42 @@ class DalleOthersDataset_v2(Dataset):
             img_type = 'ADM'
         elif 'BigGAN' in img_path:
             img_type = 'BigGAN'
-        elif 'glide' in img_path:
-            img_type = 'glide'
-        elif 'midjourney' in img_path:
+        elif 'glide_50_27_universalfake_1k' in img_path:
+            img_type = 'glide_50_27_universalfake_1k'
+        elif 'glide_100_10_universalfake_1k' in img_path:
+            img_type = 'glide_100_10_universalfake_1k'
+        elif 'glide_100_27_universalfake_1k' in img_path:
+            img_type = 'glide_100_27_universalfake_1k'
+        elif 'glide_synthbuster_1k' in img_path:
+            img_type = 'glide_synthbuster_1k'
+        elif 'midjourney-v5_synthbuster_1k' in img_path:
             img_type = 'midjourney'
-        elif 'stable' in img_path:
-            img_type = 'stable'
+        elif 'stable-diffusion-1-3_synthbuster_1k' in img_path:
+            img_type = 'stable-diffusion-1-3_synthbuster_1k'
+        elif 'stable-diffusion-1-4_synthbuster_1k' in img_path:
+            img_type = 'stable-diffusion-1-4_synthbuster_1k'
+        elif 'stable-diffusion-2_synthbuster_1k' in img_path:
+            img_type = 'stable-diffusion-2_synthbuster_1k'
+        elif 'stable-diffusion-xl_synthbuster_1k' in img_path:
+            img_type = 'stable-diffusion-xl_synthbuster_1k'
         elif 'VQDM' in img_path:
             img_type = 'VQDM'
         elif 'wukong' in img_path:
             img_type = 'wukong'
         elif 'real' in img_path:
             img_type = 'real'
-        elif 'firefly' in img_path:
+        elif 'firefly_synthbuster_1k' in img_path:
             img_type = 'firefly'
         elif 'guided' in img_path:
             img_type = 'guided'
-        elif 'ldm' in img_path:
-            img_type = 'ldm'
+        elif 'ldm_100_universalfake_1k' in img_path:
+            img_type = 'ldm_100_universalfake_1k'
+        elif 'ldm_200_cfg_universalfake_1k' in img_path:
+            img_type = 'ldm_200_cfg_universalfake_1k'
+        elif 'ldm_200_universalfake_1k' in img_path:
+            img_type = 'ldm_200_universalfake_1k'
+        else:
+            img_type = 'extra'
         return img, label, img_type
 
 

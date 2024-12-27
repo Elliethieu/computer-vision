@@ -56,7 +56,7 @@ print(f"Reshaped and saved features to {fixed_file} with shape: {reshaped_featur
 
     
 '''
-
+'''
 
 from PIL import Image, UnidentifiedImageError
 import os
@@ -73,3 +73,19 @@ def validate_images(directory):
                 os.remove(file_path)
 
 validate_images('/nobackup/thieu/UniversalFakeDetect/datasets_Dalle_and_others/GenImage')
+'''
+
+import os
+
+def list_directories(path):
+    directories = []
+    for root, dirs, files in os.walk(path):
+        for dir_name in dirs:
+            directories.append(os.path.join(root, dir_name))
+    return directories
+
+# Example usage
+path = '/nobackup/thieu/UniversalFakeDetect/datasets_Dalle_and_others/imagenet/ILSVRC/Data/CLS-LOC/train'  # Replace with your folder path
+directories = list_directories(path)
+for directory in directories:
+    print(directory)
