@@ -1,6 +1,7 @@
 import numpy as np
 import torch
 import torch.nn as nn
+import torch.nn.functional as F
 import torch.optim as optim
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import average_precision_score
@@ -103,12 +104,33 @@ y = torch.tensor(y, dtype=torch.float32)
 #a) Linear Classifier
 class LinearClassifier(nn.Module):
     def __init__(self, input_dim=768):
+        """
+        Args:
+            input_dim (int): Dimension of the input features.
+        """
         super(LinearClassifier, self).__init__()
-        self.linear = nn.Linear(input_dim, 1)  # One output for binary classification
+        # Define all layers in __init__
+        self.linear_single = nn.Linear(input_dim, 1)  # Single-layer binary classification
+        self.linear1_multi = nn.Linear(input_dim, input_dim)  # First layer for multi
+        self.linear2_multi = nn.Linear(input_dim, 1)  # Second layer for multi
+
         
-    def forward(self, x):
-        return torch.sigmoid(self.linear(x))  # Use sigmoid activation for binary classification, needed for BCE loss
-        #return self.linear(x)
+    def forward(self, x, mode =  'single'):
+        """
+        Args:
+            x (Tensor): Input tensor.
+            mode (str): "single" for single linear layer, "multi" for two-layer ReLU setup.
+        
+        Returns:
+            Tensor: Model output.
+        """
+        if mode == "single":
+            # Single-layer binary classification
+            return torch.sigmoid(self.linear_single(x))  # Use sigmoid activation for binary classification, needed for BCE loss
+        elif mode == "multi":
+            # Two-layer setup with ReLU activation
+            return torch.sigmoid(self.linear2_multi(F.relu(self.linear1_multi(x))))
+
     
 input_dim = X.shape[1]
 model = LinearClassifier(input_dim)
@@ -128,7 +150,7 @@ for epoch in range(epochs):
     epoch_loss = 0.0
     for batch_X, batch_y in train_loader:
         optimizer.zero_grad()  # Clear gradients
-        outputs = model(batch_X).squeeze()  # Forward pass
+        outputs = model(batch_X, mode = 'single').squeeze()  # Forward pass #change mode between single and multi here
         loss = criterion(outputs, batch_y)  # Compute loss
         loss.backward()  # Backpropagation
         optimizer.step()  # Update weights
@@ -173,7 +195,7 @@ with torch.no_grad():
     #test on Dalle 3
     print(f"Evaluating Dalle 3:")
     test_Dalle_set = torch.tensor(test_Dalle, dtype=torch.float32)
-    labels_test_Dalle = torch.zeros(test_Dalle_set.size(0))
+    labels_test_Dalle = torch.zeros(test_Dalle_set.size(0)) #Dalle has labels 0
     y_pred_Dalle = model(test_Dalle_set).squeeze()
     #print("Dalle prediction: ", y_pred_Dalle[: 50])
     y_pred_labels_Dalle = (y_pred_Dalle >= 0.5).float() #true is convertd to 1, false is converted to 0 in Pytorch
@@ -190,11 +212,12 @@ with torch.no_grad():
         print(f"Evaluating {generator}:")
         test_dataset = test_data[generator] 
         test_dataset = torch.tensor(test_dataset, dtype=torch.float32)
-        labels_test = torch.ones(test_dataset.size(0))
+        labels_test = torch.ones(test_dataset.size(0)) #other generators have label 1)
         y_pred = model(test_dataset).squeeze()
-        y_pred_labels = (y_pred >= 0.5).float()  # Thresholding at 0.5
+        print('raw_prediction', y_pred[:10])
+        y_pred_labels = (y_pred >= 0.5).float()  # Thresholding at 0.5. if >=0.5 gets labeled = 1, else labeled= 0
 
-        true_negative = (y_pred_labels == labels_test).float().sum()
+        true_negative = (y_pred_labels == labels_test).float().sum() #number of being able to predict not Dalle
         false_positive = (y_pred_labels != labels_test).float().sum()
 
         total_true_negative += true_negative
