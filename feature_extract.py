@@ -1,10 +1,13 @@
 import os
 import torch
 import numpy as np
+import torch.nn as nn
 from torch.utils.data import DataLoader
 from options.train_options import TrainOptions
-from networks.trainer import Trainer
 from data.feature_dataloader import create_feature_dataloader
+
+from models.mae import init_mae_viTB16, MAEVisionTransformer, partial #need to resolve ALBench module 
+from networks.trainer import Trainer
 
 def list_directories(path):
     directories = []
@@ -29,13 +32,13 @@ def get_val_opt(data_path):
     return val_opt
 
 
-def save_features(data_loader, model, save_dir, save_file, feature_dim, device):
+def save_features(data_loader, model_name, save_dir, save_file, device):
     """
     Extract features and save them directly into a single .npy file.
 
     Args:
         data_loader (DataLoader): DataLoader for the dataset.
-        model (torch.nn.Module): Feature extraction model.
+        model (torch.nn.Module): Feature extraction model. 'clip' or 'mae'
         save_dir (str): Directory to save the features.
         save_file (str): Name of the .npy file to save features.
         feature_dim (int): Dimensionality of the features output by the model.
@@ -49,17 +52,50 @@ def save_features(data_loader, model, save_dir, save_file, feature_dim, device):
     total_samples = len(data_loader.dataset)
     print(f"Total samples: {total_samples}")
 
-    # Initialize an empty numpy array in memory
-    feature_matrix = np.zeros((total_samples, feature_dim), dtype='float32')
 
     with torch.no_grad():
+        # Initilize the model according to name, and set feature dimension (before loading data)
+        if model_name == 'clip':
+            val_opt = get_val_opt(data_path)  # Parse options and set up the environment
+            model = Trainer(val_opt)
+            model.eval()
+            model.return_feature = True
+            # clip has 768 for next to last layer
+            feature_dim = 768  
+        elif model_name == 'mae':
+            model_config = {
+            "num_output": 768,  # Feature extraction 
+            "ret_emb": True,  # Return embeddings
+            "pretrain": True  # Use pre-trained weights
+            }
+            model = MAEVisionTransformer(
+            patch_size=16, embed_dim=768, depth=12, num_heads=12, mlp_ratio=4, qkv_bias=True,
+            norm_layer=partial(nn.LayerNorm, eps=1e-6), drop_path_rate=0,
+            num_classes=2, ret_emb=True,
+            pretrain=True)
+            model.eval()
+            feature_dim = model.get_embedding_dim()
+            print('mae feature dim: ', feature_dim)
+        else:
+            raise ValueError(f"Unsupported model name: {model_name}")
+                
+
         offset = 0  # Track the row index for writing features
         for i, (images, paths) in enumerate(data_loader):
             # Move images to the appropriate device
             images = images.to(device)
 
-            # Extract features
-            features = model.model(images, return_feature=True).cpu().numpy()
+            # Check which model is being used and extract features
+            if model_name == 'clip':
+                features = model.model(images, return_feature=True).cpu().numpy()
+
+            elif model_name == 'mae':
+                model = model.to(device)
+                features = model.forward(images, ret_features=True)[0].cpu().numpy()
+
+
+            # Initialize an empty numpy array in memory
+            feature_matrix = np.zeros((total_samples, feature_dim), dtype='float32')
 
             # Write features to the array
             batch_size = features.shape[0]
@@ -75,8 +111,11 @@ def save_features(data_loader, model, save_dir, save_file, feature_dim, device):
 
 
 if __name__ == '__main__':
+    # choose 'clip' or 'mae' as the model:
+    model_name = 'mae'
+
     # get test data_paths from fake folder:
-    path = '/nobackup/thieu/UniversalFakeDetect/datasets_Dalle_and_others/Dalle/Dalle3_huggingface_19k'  # Replace with your folder path
+    path = '/nobackup/thieu/UniversalFakeDetect/datasets_Dalle_and_others/Dalle/dalle3_synthbuster_1k'  # Replace with your folder path
     #directories = list_directories(path)
     directories = [path]
     print(directories)
@@ -87,31 +126,19 @@ if __name__ == '__main__':
     print(f"Using device: {device}")
 
     # Set save directory
-    save_dir = './extracted_features'
-
-
-    # Define feature dimensionality based on your model
-    feature_dim = 768  # Example: 768-dimensional features
+    save_dir = './extracted_features_mae'
 
 
     for data_path in directories:
         print(f"Processing folder: {data_path}")
 
-        # Parse options and set up the environment
-        val_opt = get_val_opt(data_path)
+        # Create data loader and load data from path and preprocess according to the model
+        data_loader = create_feature_dataloader(data_path=data_path, model= model_name, batch_size=32, num_workers=4)
 
-        # Initialize model directly
-        model = Trainer(val_opt)
-        model.eval()
-        model.return_feature = True
-
-        # Create data loader
-        data_loader = create_feature_dataloader(data_path=data_path, batch_size=32, num_workers=4)
-
-        #save feature 
+        # initialize model, extract features and save feature 
         save_file = f"{os.path.basename(data_path)}.npy"
         save_path = os.path.join(save_dir, save_file)
-        save_features(data_loader, model, save_dir, save_file, feature_dim, device)
+        save_features(data_loader, model_name, save_dir, save_file, device) #features are extracted here
         print(f"Saved features to {save_path}")
 
         # Load and validate the saved features

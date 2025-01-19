@@ -2,6 +2,8 @@ import os
 from torch.utils.data import Dataset, DataLoader
 from PIL import Image
 import torchvision.transforms as transforms
+from torchvision.transforms import InterpolationMode
+import clip
 
 class FeatureExtractionDataset(Dataset):
     def __init__(self, data_path, transform=None):
@@ -32,11 +34,12 @@ class FeatureExtractionDataset(Dataset):
         return img, img_path  # Return image and its path for reference
 
 
-def create_feature_dataloader(data_path, batch_size=32, num_workers=4):
+def create_feature_dataloader(data_path, model= 'mae', batch_size=32, num_workers=4):
     """
     Create a DataLoader for feature extraction.
 
     Args:
+        model: clip or mae (Clip Vit L14 or masked auto encoder) 
         data_path (str): Path to the directory containing images.
         batch_size (int, optional): Number of images per batch. Defaults to 32.
         num_workers (int, optional): Number of subprocesses for data loading. Defaults to 4.
@@ -44,6 +47,15 @@ def create_feature_dataloader(data_path, batch_size=32, num_workers=4):
     Returns:
         DataLoader: A PyTorch DataLoader for feature extraction.
     """
-    dataset = FeatureExtractionDataset(data_path)
+    if model == 'clip':
+        _, transform = clip.load("ViT-L/14")
+    elif model == 'mae':
+        transform =  transforms.Compose([
+                    transforms.Resize(256, interpolation=InterpolationMode.BICUBIC),
+                    transforms.CenterCrop(224),
+                    transforms.ToTensor(),
+                    transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])])
+        
+    dataset = FeatureExtractionDataset(data_path, transform = transform)
     data_loader = DataLoader(dataset, batch_size=batch_size, shuffle=False, num_workers=num_workers)
     return data_loader

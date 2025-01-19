@@ -1,5 +1,29 @@
-'''import os
+
+import pandas as pd
+
+df = pd.read_parquet('/nobackup/thieu/UniversalFakeDetect/datasets_Dalle_and_others/mscoco.parquet')
+print(df.head())  # Inspect first few rows
+print(df.columns)  # Check column names
+
+
+'''
+import os
 print(os.cpu_count()) #I have 8 cpus on my Thinkpad
+
+import torch
+
+# Check if a GPU is available
+if torch.cuda.is_available():
+    print("Running on GPU")
+else:
+    print("Running on CPU")
+
+
+import torch
+
+device = torch.device("cpu")  # Force CPU
+x = torch.randn(3, 3).to(device)
+print(f"Running on: {x.device}")  # Outputs: cpu
 
 
 import torch
@@ -73,7 +97,7 @@ def validate_images(directory):
                 os.remove(file_path)
 
 validate_images('/nobackup/thieu/UniversalFakeDetect/datasets_Dalle_and_others/GenImage')
-'''
+
 
 import os
 
@@ -89,3 +113,4 @@ path = '/nobackup/thieu/UniversalFakeDetect/datasets_Dalle_and_others/imagenet/I
 directories = list_directories(path)
 for directory in directories:
     print(directory)
+'''

@@ -7,6 +7,10 @@ from sklearn.neighbors import KNeighborsClassifier
 from sklearn.svm import SVC
 from sklearn.model_selection import GridSearchCV
 
+import torch
+
+device = torch.device("cpu")  # Force CPU because of the GPU fight
+
 # Step 1: Load matrices
 matrix_Dalle = np.load('extracted_features/Dalle3_huggingface_19k.npy') 
 
@@ -100,12 +104,10 @@ kNN_neighbors = 30 # choose number of neighbors for kNN
 
 if current_model == "kNN": 
     pipeline = Pipeline([
-        ('pca', PCA(n_components=50)),  # Dimensionality reduction
         ('knn', KNeighborsClassifier(n_neighbors=kNN_neighbors))  # kNN classifier
     ])
 if current_model == "SVM":
     pipeline = Pipeline([
-        ('pca', PCA(n_components=50)),  # Dimensionality reduction
         ('svm', SVC(kernel='rbf', probability=True))  # SVM classifier with RBF kernel
     ])
 
@@ -186,7 +188,7 @@ for generator in generator_names:
     ap = average_precision_score(y_true_combined, y_scores_combined, pos_label=1)
     print("Accuracy: ", Accuracy, "Average Precision: ", ap)
 
-Overall_Accuracy = (true_positive + total_true_negative)/(true_positive + total_false_positive + total_true_negative + false_negative)
+Overall_Accuracy = (true_positive + total_true_negative)/ (true_positive + total_false_positive + total_true_negative + false_negative)
 print("Overall_Accuracy: ", Overall_Accuracy)
 
 

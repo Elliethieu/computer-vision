@@ -6,6 +6,10 @@ datasets_Dalle_and_others/Dalle
 datasets_Dalle_and_others/others
 datasets_Dalle_and_others/GenImage
 datasets_Dalle_and_others/imagenet
+datasets_Dalle_and_others/mscoco.parquet
+datasets_Dalle_and_others/mscoco_pics
+datasets_Dalle_and_others/extract_jpg_from_tar.py
+
 
 #ignore experiment pickle files
 experiments_pickle_files
@@ -29,5 +33,6 @@ WORK LOG.docx
 rclone-v1.68.1-windows-amd64
 rclone.zip
 
+mscoco_test
 #ignore kaggle download
 datasets_Dalle_and_others/ImageNet_kaggle_download.py

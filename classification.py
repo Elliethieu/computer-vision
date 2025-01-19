@@ -137,7 +137,7 @@ model = LinearClassifier(input_dim)
 
 # Step 7: Define loss function and optimizer
 criterion = nn.BCELoss()  # Binary Cross-Entropy Loss
-optimizer = optim.Adam(model.parameters(), lr=0.01)
+optimizer = optim.Adam(model.parameters(), lr=0.001)
 
 # Step 8: Training loop
 epochs = 100
@@ -150,7 +150,7 @@ for epoch in range(epochs):
     epoch_loss = 0.0
     for batch_X, batch_y in train_loader:
         optimizer.zero_grad()  # Clear gradients
-        outputs = model(batch_X, mode = 'single').squeeze()  # Forward pass #change mode between single and multi here
+        outputs = model(batch_X, mode = 'multi').squeeze()  # Forward pass #change mode between single and multi here
         loss = criterion(outputs, batch_y)  # Compute loss
         loss.backward()  # Backpropagation
         optimizer.step()  # Update weights
