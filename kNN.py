@@ -9,33 +9,53 @@ from sklearn.model_selection import GridSearchCV
 
 import torch
 
+
+backbone = 'mae' #clip or mae
+current_model = "kNN" # choose which model: kNN or SVM
+kNN_neighbors = 3 # choose number of neighbors for kNN if choose kNN, else it doesn't matter
+
 device = torch.device("cpu")  # Force CPU because of the GPU fight
 
-# Step 1: Load matrices
-matrix_Dalle = np.load('extracted_features/Dalle3_huggingface_19k.npy') 
 
-matrix_real = np.load('extracted_features/imagenet_features.npy') 
-matrix_ADM = np.load('extracted_features/ADM_features.npy')
-matrix_BigGAN = np.load('extracted_features/BigGAN_features.npy')
-matrix_glide = np.load('extracted_features/glide_features.npy')
-matrix_Midjourney = np.load('extracted_features/Midjourney_features.npy')
-matrix_stable_diff_v_1_4 = np.load('extracted_features/stable_diffusion_v_1_4_features.npy')
-matrix_stable_diff_v_1_5 = np.load('extracted_features/stable_diffusion_v_1_5_features.npy')
-matrix_VQDM = np.load('extracted_features/VQDM_features.npy')
-matrix_wukong = np.load('extracted_features/wukong_features.npy')
-
-# Step 2: Random sampling
+# Random sampling number
 n = 19000  # Number of samples from Dalle matrix
 
-m_1 = 1900  # Number of samples from others matrix
-m_2 = 1900
-m_3 = 1900
-m_4 = 1900
-m_5 = 1900
-m_6 = 1900
-m_7 = 1900
-m_8 = 1900
-m_9 = 1900
+m_1 = 19000  # Number of samples from others matrix
+m_2 = 19000
+m_3 = 19000
+m_4 = 19000
+m_5 = 19000
+m_6 = 19000
+m_7 = 19000
+m_8 = 19000
+m_9 = 19000
+
+# Step 1: Load matrices
+if backbone == 'clip':
+    matrix_Dalle = np.load('extracted_features/Dalle3_huggingface_19k.npy') 
+
+    matrix_real = np.load('extracted_features/imagenet_features.npy') 
+    matrix_ADM = np.load('extracted_features/ADM_features.npy')
+    matrix_BigGAN = np.load('extracted_features/BigGAN_features.npy')
+    matrix_glide = np.load('extracted_features/glide_features.npy')
+    matrix_Midjourney = np.load('extracted_features/Midjourney_features.npy')
+    matrix_stable_diff_v_1_4 = np.load('extracted_features/stable_diffusion_v_1_4_features.npy')
+    matrix_stable_diff_v_1_5 = np.load('extracted_features/stable_diffusion_v_1_5_features.npy')
+    matrix_VQDM = np.load('extracted_features/VQDM_features.npy')
+    matrix_wukong = np.load('extracted_features/wukong_features.npy')
+
+elif  backbone == 'mae':
+    matrix_Dalle = np.load('extracted_features_mae/Dalle3_huggingface_19k.npy') 
+
+    matrix_real = np.load('extracted_features_mae/imagenet.npy') 
+    matrix_ADM = np.load('extracted_features_mae/ADM.npy')
+    matrix_BigGAN = np.load('extracted_features_mae/BigGAN.npy')
+    matrix_glide = np.load('extracted_features_mae/glide.npy')
+    matrix_Midjourney = np.load('extracted_features_mae/Midjourney.npy')
+    matrix_stable_diff_v_1_4 = np.load('extracted_features_mae/stable_diffusion_v_1_4.npy')
+    matrix_stable_diff_v_1_5 = np.load('extracted_features_mae/stable_diffusion_v_1_5.npy')
+    matrix_VQDM = np.load('extracted_features_mae/VQDM.npy')
+    matrix_wukong = np.load('extracted_features_mae/wukong.npy')
 
 # Set the seed for reproducibility
 np.random.seed(42)
@@ -99,8 +119,7 @@ y = y[shuffle_indices]
 
 
 # Step 5: Build kNN pipeline
-current_model = "SVM" # choose which model: kNN or SVM
-kNN_neighbors = 30 # choose number of neighbors for kNN 
+
 
 if current_model == "kNN": 
     pipeline = Pipeline([
@@ -115,30 +134,56 @@ if current_model == "SVM":
 pipeline.fit(X, y)
 
 # Step 7: Setup the evaluation dataset
-test_Dalle = np.load('/nobackup/thieu/UniversalFakeDetect/extracted_features/test/dalle3_synthbuster_1k.npy') 
+if backbone == 'clip':
+    test_Dalle = np.load('/nobackup/thieu/UniversalFakeDetect/extracted_features/test/dalle3_synthbuster_1k.npy') 
 
-# Dictionary of test datasets
-test_data = {"ImageNet real": test_real,
-    "ADM": np.load('/nobackup/thieu/UniversalFakeDetect/extracted_features/test/ADM_2k.npy')[:1000],
-    "BigGAN": np.load('/nobackup/thieu/UniversalFakeDetect/extracted_features/test/BigGAN_2k.npy')[:1000],
-    "firefly_synthbuster": np.load('/nobackup/thieu/UniversalFakeDetect/extracted_features/test/firefly_synthbuster_1k.npy'),
-    "glide_4B5" : test_glide_4B5, 
-    "glide_50_27": np.load('/nobackup/thieu/UniversalFakeDetect/extracted_features/test/glide_50_27_universalfake_1k.npy'),
-    "glide_100_10": np.load('/nobackup/thieu/UniversalFakeDetect/extracted_features/test/glide_100_10_universalfake_1k.npy'),
-    "glide_100_27": np.load('/nobackup/thieu/UniversalFakeDetect/extracted_features/test/glide_100_27_universalfake_1k.npy'),
-    "guided": np.load('/nobackup/thieu/UniversalFakeDetect/extracted_features/test/guided_universalfake_1k.npy'),
-    "ldm_100": np.load('/nobackup/thieu/UniversalFakeDetect/extracted_features/test/ldm_100_universalfake_1k.npy'),
-    "ldm_200_cfg": np.load('/nobackup/thieu/UniversalFakeDetect/extracted_features/test/ldm_200_cfg_universalfake_1k.npy'),
-    "ldm_200": np.load('/nobackup/thieu/UniversalFakeDetect/extracted_features/test/ldm_200_universalfake_1k.npy'),
-    "midjourney": np.load('/nobackup/thieu/UniversalFakeDetect/extracted_features/test/midjourney-v5_synthbuster_1k.npy'),
-    "stable_diff_v_1_3": np.load('/nobackup/thieu/UniversalFakeDetect/extracted_features/test/stable-diffusion-1-3_synthbuster_1k.npy'),
-    "stable_diff_v_1_4": np.load('/nobackup/thieu/UniversalFakeDetect/extracted_features/test/stable-diffusion-1-4_synthbuster_1k.npy'),
-    "stable_diff_v_1_5": test_stable_diff_v_1_5,
-    "stable_diff_v_2": np.load('/nobackup/thieu/UniversalFakeDetect/extracted_features/test/stable-diffusion-2_synthbuster_1k.npy'),
-    "stable_diff_xl": np.load('/nobackup/thieu/UniversalFakeDetect/extracted_features/test/stable-diffusion-xl_synthbuster_1k.npy'),
-    "VQDM": np.load('/nobackup/thieu/UniversalFakeDetect/extracted_features/test/VQDM_2k.npy')[:1000],
-    "wukong": np.load('/nobackup/thieu/UniversalFakeDetect/extracted_features/test/wukong_2k.npy')[:1000],
-}
+    test_data = {"ImageNet real": test_real,
+        "ADM": np.load('/nobackup/thieu/UniversalFakeDetect/extracted_features/test/ADM_2k.npy')[:1000],
+        "BigGAN": np.load('/nobackup/thieu/UniversalFakeDetect/extracted_features/test/BigGAN_2k.npy')[:1000],
+        "firefly_synthbuster": np.load('/nobackup/thieu/UniversalFakeDetect/extracted_features/test/firefly_synthbuster_1k.npy'),
+        "glide_4B5" : test_glide_4B5, 
+        "glide_50_27": np.load('/nobackup/thieu/UniversalFakeDetect/extracted_features/test/glide_50_27_universalfake_1k.npy'),
+        "glide_100_10": np.load('/nobackup/thieu/UniversalFakeDetect/extracted_features/test/glide_100_10_universalfake_1k.npy'),
+        "glide_100_27": np.load('/nobackup/thieu/UniversalFakeDetect/extracted_features/test/glide_100_27_universalfake_1k.npy'),
+        "guided": np.load('/nobackup/thieu/UniversalFakeDetect/extracted_features/test/guided_universalfake_1k.npy'),
+        "ldm_100": np.load('/nobackup/thieu/UniversalFakeDetect/extracted_features/test/ldm_100_universalfake_1k.npy'),
+        "ldm_200_cfg": np.load('/nobackup/thieu/UniversalFakeDetect/extracted_features/test/ldm_200_cfg_universalfake_1k.npy'),
+        "ldm_200": np.load('/nobackup/thieu/UniversalFakeDetect/extracted_features/test/ldm_200_universalfake_1k.npy'),
+        "midjourney": np.load('/nobackup/thieu/UniversalFakeDetect/extracted_features/test/midjourney-v5_synthbuster_1k.npy'),
+        "stable_diff_v_1_3": np.load('/nobackup/thieu/UniversalFakeDetect/extracted_features/test/stable-diffusion-1-3_synthbuster_1k.npy'),
+        "stable_diff_v_1_4": np.load('/nobackup/thieu/UniversalFakeDetect/extracted_features/test/stable-diffusion-1-4_synthbuster_1k.npy'),
+        "stable_diff_v_1_5": test_stable_diff_v_1_5,
+        "stable_diff_v_2": np.load('/nobackup/thieu/UniversalFakeDetect/extracted_features/test/stable-diffusion-2_synthbuster_1k.npy'),
+        "stable_diff_xl": np.load('/nobackup/thieu/UniversalFakeDetect/extracted_features/test/stable-diffusion-xl_synthbuster_1k.npy'),
+        "VQDM": np.load('/nobackup/thieu/UniversalFakeDetect/extracted_features/test/VQDM_2k.npy')[:1000],
+        "wukong": np.load('/nobackup/thieu/UniversalFakeDetect/extracted_features/test/wukong_2k.npy')[:1000],
+    }
+
+elif backbone == 'mae':
+    test_Dalle = np.load('/nobackup/thieu/UniversalFakeDetect/extracted_features_mae/test/dalle3_synthbuster_1k.npy') 
+
+    # Dictionary of test datasets
+    test_data = {"ImageNet real": test_real,
+        "ADM": np.load('/nobackup/thieu/UniversalFakeDetect/extracted_features_mae/test/ADM_2k.npy')[:1000],
+        "BigGAN": np.load('/nobackup/thieu/UniversalFakeDetect/extracted_features_mae/test/BigGAN_2k.npy')[:1000],
+        "firefly_synthbuster": np.load('/nobackup/thieu/UniversalFakeDetect/extracted_features_mae/test/firefly_synthbuster_1k.npy'),
+        "glide_4B5" : test_glide_4B5, 
+        "glide_50_27": np.load('/nobackup/thieu/UniversalFakeDetect/extracted_features_mae/test/glide_50_27_universalfake_1k.npy'),
+        "glide_100_10": np.load('/nobackup/thieu/UniversalFakeDetect/extracted_features_mae/test/glide_100_10_universalfake_1k.npy'),
+        "glide_100_27": np.load('/nobackup/thieu/UniversalFakeDetect/extracted_features_mae/test/glide_100_27_universalfake_1k.npy'),
+        "guided": np.load('/nobackup/thieu/UniversalFakeDetect/extracted_features_mae/test/guided_universalfake_1k.npy'),
+        "ldm_100": np.load('/nobackup/thieu/UniversalFakeDetect/extracted_features_mae/test/ldm_100_universalfake_1k.npy'),
+        "ldm_200_cfg": np.load('/nobackup/thieu/UniversalFakeDetect/extracted_features_mae/test/ldm_200_cfg_universalfake_1k.npy'),
+        "ldm_200": np.load('/nobackup/thieu/UniversalFakeDetect/extracted_features_mae/test/ldm_200_universalfake_1k.npy'),
+        "midjourney": np.load('/nobackup/thieu/UniversalFakeDetect/extracted_features_mae/test/midjourney-v5_synthbuster_1k.npy'),
+        "stable_diff_v_1_3": np.load('/nobackup/thieu/UniversalFakeDetect/extracted_features_mae/test/stable-diffusion-1-3_synthbuster_1k.npy'),
+        "stable_diff_v_1_4": np.load('/nobackup/thieu/UniversalFakeDetect/extracted_features_mae/test/stable-diffusion-1-4_synthbuster_1k.npy'),
+        "stable_diff_v_1_5": test_stable_diff_v_1_5,
+        "stable_diff_v_2": np.load('/nobackup/thieu/UniversalFakeDetect/extracted_features_mae/test/stable-diffusion-2_synthbuster_1k.npy'),
+        "stable_diff_xl": np.load('/nobackup/thieu/UniversalFakeDetect/extracted_features_mae/test/stable-diffusion-xl_synthbuster_1k.npy'),
+        "VQDM": np.load('/nobackup/thieu/UniversalFakeDetect/extracted_features_mae/test/VQDM_2k.npy')[:1000],
+        "wukong": np.load('/nobackup/thieu/UniversalFakeDetect/extracted_features_mae/test/wukong_2k.npy')[:1000],
+    }    
 
 
 # Step 8: Evaluate the model
@@ -148,22 +193,29 @@ generator_names = list(test_data.keys())
 
 
 # Evaluate the model
- #test on Dalle 3
-print(f"Evaluating Dalle 3:")
+#test on Dalle 3
+result={}
+
+#print(f"Evaluating Dalle 3:")
 labels_test_Dalle = np.zeros(test_Dalle.shape[0])
 y_pred_Dalle = pipeline.predict(test_Dalle)
 y_pred_labels_Dalle = (y_pred_Dalle >= 0.5).astype(float)
 
 true_positive = (y_pred_labels_Dalle == labels_test_Dalle).astype(float).sum()
 false_negative= (y_pred_labels_Dalle != labels_test_Dalle).astype(float).sum()
-print("True positive: ", int(true_positive), "False negative: ", int(false_negative))
+#print("True positive: ", int(true_positive), "False negative: ", int(false_negative))
+
+Dalle_accuracy = float( true_positive/ (true_positive + false_negative))
+Dalle_ap = average_precision_score(labels_test_Dalle, y_pred_Dalle, pos_label=0)
+
+result['Dalle'] = [ true_positive, false_negative, None, None, Dalle_accuracy, Dalle_ap]
 
 
  #test on other generators: 
 total_true_negative = 0
 total_false_positive = 0
 for generator in generator_names:
-    print(f"Evaluating {generator}:")
+    #print(f"Evaluating {generator}:")
     test_dataset = test_data[generator]
     labels_test = np.ones(test_dataset.shape[0])
     y_pred = pipeline.predict(test_dataset)
@@ -175,10 +227,9 @@ for generator in generator_names:
     total_true_negative += true_negative
     total_false_positive += false_positive
 
-    print("True negative: ", int(true_negative), "False positive: ", int(false_positive))
+    #print("True negative: ", int(true_negative), "False positive: ", int(false_positive))
 
-    Accuracy = (true_positive + true_negative)/(true_positive + false_positive + true_negative + false_negative)
-    #Precision = (true_positive)/(true_positive + false_positive)
+    Accuracy = (true_negative)/( false_positive + true_negative )    
 
     # Combine labels
     y_true_combined = np.concatenate((labels_test_Dalle, labels_test), axis=0)
@@ -186,9 +237,11 @@ for generator in generator_names:
     y_scores_combined = np.concatenate((y_pred_Dalle, y_pred), axis=0)
 
     ap = average_precision_score(y_true_combined, y_scores_combined, pos_label=1)
-    print("Accuracy: ", Accuracy, "Average Precision: ", ap)
+    #print("Accuracy: ", Accuracy, "Average Precision: ", ap)
+
+    result[generator] = [None, None, true_negative, false_positive, Accuracy,  ap]
 
 Overall_Accuracy = (true_positive + total_true_negative)/ (true_positive + total_false_positive + total_true_negative + false_negative)
-print("Overall_Accuracy: ", Overall_Accuracy)
+#print("Overall_Accuracy: ", Overall_Accuracy)
 
-
+print(result)

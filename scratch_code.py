@@ -1,4 +1,4 @@
-
+'''
 import pandas as pd
 
 df = pd.read_parquet('/nobackup/thieu/UniversalFakeDetect/datasets_Dalle_and_others/mscoco.parquet')
@@ -6,7 +6,20 @@ print(df.head())  # Inspect first few rows
 print(df.columns)  # Check column names
 
 
-'''
+import os
+
+path_stable_diff_v_1_5 = '/nobackup/thieu/UniversalFakeDetect/datasets_Dalle_and_others/GenImage/stable_diffusion_v_1_5/imagenet_ai_0424_sdv5/train/ai'
+
+# Navigate up to the "stable_diffusion_v_1_5" directory
+folder_name = path_stable_diff_v_1_5.split('/')[-4]
+
+# Create the .npy file name
+npy_file_name = f"{folder_name}.npy"
+
+print(npy_file_name)  # Output: stable_diffusion_v_1_5.npy
+
+
+
 import os
 print(os.cpu_count()) #I have 8 cpus on my Thinkpad
 
@@ -114,3 +127,9 @@ directories = list_directories(path)
 for directory in directories:
     print(directory)
 '''
+
+import numpy as np
+
+lambd_labeled = np.load('/nobackup/thieu/UniversalFakeDetect/constraint_result/constraint_opt_cvxpy_lambda_labeled.npy')
+for i,x in enumerate(lambd_labeled):
+    print(i)

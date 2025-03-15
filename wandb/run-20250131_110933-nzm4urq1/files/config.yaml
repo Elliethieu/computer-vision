@@ -1,0 +1,55 @@
+wandb_version: 1
+
+backbone:
+  desc: null
+  value: mae
+mode:
+  desc: null
+  value: single
+training data number:
+  desc: null
+  value:
+    Dalle: 19000
+    others:
+    - 1900
+    - 1900
+    - 1900
+    - 1900
+    - 1900
+    - 1900
+    - 1900
+    - 1900
+    - 1900
+learning_rate:
+  desc: null
+  value: 0.001
+_wandb:
+  desc: null
+  value:
+    python_version: 3.12.4
+    cli_version: 0.16.6
+    framework: torch
+    is_jupyter_run: false
+    is_kaggle_kernel: false
+    start_time: 1738343373.0
+    t:
+      1:
+      - 1
+      - 5
+      - 53
+      - 55
+      2:
+      - 1
+      - 5
+      - 53
+      - 55
+      3:
+      - 2
+      - 13
+      - 16
+      - 23
+      4: 3.12.4
+      5: 0.16.6
+      8:
+      - 5
+      13: linux-x86_64

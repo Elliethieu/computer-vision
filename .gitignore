@@ -16,6 +16,7 @@ experiments_pickle_files
 
 #ignore extracted features
 extracted_features
+extracted_features_mae
 
 # Ignore compiled Python files
 __pycache__/

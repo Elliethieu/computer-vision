@@ -6,7 +6,7 @@ from torch.utils.data import DataLoader
 from options.train_options import TrainOptions
 from data.feature_dataloader import create_feature_dataloader
 
-from models.mae import init_mae_viTB16, MAEVisionTransformer, partial #need to resolve ALBench module 
+from models.mae import init_mae_viTB16, MAEVisionTransformer, partial 
 from networks.trainer import Trainer
 
 def list_directories(path):
@@ -52,6 +52,9 @@ def save_features(data_loader, model_name, save_dir, save_file, device):
     total_samples = len(data_loader.dataset)
     print(f"Total samples: {total_samples}")
 
+    feature_dim = 768
+    # Initialize an empty numpy array in memory
+    feature_matrix = np.zeros((total_samples, feature_dim), dtype='float32')
 
     with torch.no_grad():
         # Initilize the model according to name, and set feature dimension (before loading data)
@@ -61,20 +64,15 @@ def save_features(data_loader, model_name, save_dir, save_file, device):
             model.eval()
             model.return_feature = True
             # clip has 768 for next to last layer
-            feature_dim = 768  
+            #feature_dim = 768  
         elif model_name == 'mae':
-            model_config = {
-            "num_output": 768,  # Feature extraction 
-            "ret_emb": True,  # Return embeddings
-            "pretrain": True  # Use pre-trained weights
-            }
             model = MAEVisionTransformer(
             patch_size=16, embed_dim=768, depth=12, num_heads=12, mlp_ratio=4, qkv_bias=True,
             norm_layer=partial(nn.LayerNorm, eps=1e-6), drop_path_rate=0,
             num_classes=2, ret_emb=True,
             pretrain=True)
             model.eval()
-            feature_dim = model.get_embedding_dim()
+            #feature_dim = model.get_embedding_dim()
             print('mae feature dim: ', feature_dim)
         else:
             raise ValueError(f"Unsupported model name: {model_name}")
@@ -91,11 +89,9 @@ def save_features(data_loader, model_name, save_dir, save_file, device):
 
             elif model_name == 'mae':
                 model = model.to(device)
-                features = model.forward(images, ret_features=True)[0].cpu().numpy()
+                #features = model.forward(images, ret_features=True)[1].cpu().numpy() #old practice
+                features = model(images, ret_features=True)[1].cpu().numpy() #better practice
 
-
-            # Initialize an empty numpy array in memory
-            feature_matrix = np.zeros((total_samples, feature_dim), dtype='float32')
 
             # Write features to the array
             batch_size = features.shape[0]
@@ -115,10 +111,25 @@ if __name__ == '__main__':
     model_name = 'mae'
 
     # get test data_paths from fake folder:
-    path = '/nobackup/thieu/UniversalFakeDetect/datasets_Dalle_and_others/Dalle/dalle3_synthbuster_1k'  # Replace with your folder path
-    #directories = list_directories(path)
-    directories = [path]
-    print(directories)
+    path_Dalle = '/nobackup/thieu/UniversalFakeDetect/datasets_Dalle_and_others/Dalle/Dalle3_huggingface_19k'
+    path_ADM = '/nobackup/thieu/UniversalFakeDetect/datasets_Dalle_and_others/GenImage/ADM/imagenet_ai_0508_adm/train/ai'  # Replace with your folder path
+    path_BigGAN = '/nobackup/thieu/UniversalFakeDetect/datasets_Dalle_and_others/GenImage/BigGAN/imagenet_ai_0419_biggan/train/ai'
+    path_glide = '/nobackup/thieu/UniversalFakeDetect/datasets_Dalle_and_others/GenImage/glide/imagenet_glide/train/ai'
+    path_VQDM = '/nobackup/thieu/UniversalFakeDetect/datasets_Dalle_and_others/GenImage/VQDM/imagenet_ai_0419_vqdm/train/ai'
+    path_wukong = '/nobackup/thieu/UniversalFakeDetect/datasets_Dalle_and_others/GenImage/wukong/imagenet_ai_0424_wukong/train/ai'
+    path_Midjourney = '/nobackup/thieu/UniversalFakeDetect/datasets_Dalle_and_others/GenImage/Midjourney/imagenet_midjourney/train/ai'
+    path_stable_diff_v_1_4 = '/nobackup/thieu/UniversalFakeDetect/datasets_Dalle_and_others/GenImage/stable_diffusion_v_1_4/imagenet_ai_0419_sdv4/train/ai'
+    path_stable_diff_v_1_5 = '/nobackup/thieu/UniversalFakeDetect/datasets_Dalle_and_others/GenImage/stable_diffusion_v_1_5/imagenet_ai_0424_sdv5/train/ai'
+
+    real_path = '/nobackup/thieu/UniversalFakeDetect/datasets_Dalle_and_others/imagenet/ILSVRC/Data/CLS-LOC/test'
+    
+    Dalle_test_path = '/nobackup/thieu/UniversalFakeDetect/datasets_Dalle_and_others/Dalle/dalle3_synthbuster_1k'
+    others_test_path = '/nobackup/thieu/UniversalFakeDetect/datasets_Dalle_and_others/others/fake'
+    #directories = list_directories(others_test_path)
+    #directories = [Dalle_test_path]
+    directories = [path_ADM]
+    #directories = [path_ADM,path_BigGAN, path_glide, path_VQDM, path_wukong, path_Midjourney, path_stable_diff_v_1_4, path_stable_diff_v_1_5]
+    #print(directories)
     
     
     # Check for GPU availability
@@ -135,8 +146,13 @@ if __name__ == '__main__':
         # Create data loader and load data from path and preprocess according to the model
         data_loader = create_feature_dataloader(data_path=data_path, model= model_name, batch_size=32, num_workers=4)
 
-        # initialize model, extract features and save feature 
-        save_file = f"{os.path.basename(data_path)}.npy"
+        # initialize model, extract features and save feature
+        #save_file = f"{os.path.basename(data_path)}.npy"
+        
+        folder_name = data_path.split('/')[-4] 
+        save_file = f"{folder_name}.npy"
+        
+        #save_file = "imagenet.npy"
         save_path = os.path.join(save_dir, save_file)
         save_features(data_loader, model_name, save_dir, save_file, device) #features are extracted here
         print(f"Saved features to {save_path}")
@@ -147,3 +163,5 @@ if __name__ == '__main__':
             print(f"Loaded features with shape: {features.shape}")
         except Exception as e:
             print(f"Error loading the saved features: {e}")
+
+    
