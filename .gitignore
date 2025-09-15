@@ -37,3 +37,8 @@ rclone.zip
 mscoco_test
 #ignore kaggle download
 datasets_Dalle_and_others/ImageNet_kaggle_download.py
+
+myenv/
+alternative_target_generator_compound_loss.py
+pseudo_labeling.py
+scratch_code.py

@@ -133,3 +133,34 @@ import numpy as np
 lambd_labeled = np.load('/nobackup/thieu/UniversalFakeDetect/constraint_result/constraint_opt_cvxpy_lambda_labeled.npy')
 for i,x in enumerate(lambd_labeled):
     print(i)
+
+    "ImageNet real", "ADM", "BigGAN", "glide_4B5", "VQDM"
+    "midjourney", "firefly_synthbuster", "stable_diff_xl", "ldm_200_cfg"
+    "stable_diff_v_1_4", "stable_diff_v_1_3", "stable_diff_v_2", "ldm_100", "ldm_200", "ldm_200_cfg"
+    "glide_50_27", "glide_100_10", "glide_100_27", "guided", "ldm_100", "ldm_200_cfg", "ldm_200", "stable_diff_v_1_3", "stable_diff_v_2"
+
+
+'''
+    for epoch in range(epochs):
+        model.train()
+        epoch_loss = 0.0
+
+        # Training phase
+        for batch_X_labeled, batch_y_labeled in train_loader_labeled:
+            for batch_X_wild, batch_y_wild in train_loader_wild:
+            
+                optimizer.zero_grad()  # Clear gradients
+                outputs_labeled = model(batch_X_labeled, mode = mode).squeeze()  # Forward pass #change mode between single and multi here
+                outputs_wild = model(batch_X_wild, mode = mode).squeeze()  # Forward pass #change mode between single and multi here
+
+                loss = criterion(outputs_labeled, batch_y_labeled) + lambd* criterion(outputs_wild, batch_y_wild) # Compute loss
+                loss.backward()  # Backpropagation
+                optimizer.step()  # Update weights
+                epoch_loss += loss.item()
+        
+        # print(f"Epoch {epoch + 1}/{epochs}, Loss: {epoch_loss:.4f}")
+        if epoch == 99 or epoch == 199: 
+            print(f"Epoch {epoch + 1}/{epochs}, Training Loss: {epoch_loss:.4f}")
+'''
+
+ 

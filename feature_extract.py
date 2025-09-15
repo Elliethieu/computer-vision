@@ -108,7 +108,7 @@ def save_features(data_loader, model_name, save_dir, save_file, device):
 
 if __name__ == '__main__':
     # choose 'clip' or 'mae' as the model:
-    model_name = 'mae'
+    model_name = 'clip'
 
     # get test data_paths from fake folder:
     path_Dalle = '/nobackup/thieu/UniversalFakeDetect/datasets_Dalle_and_others/Dalle/Dalle3_huggingface_19k'
@@ -120,14 +120,16 @@ if __name__ == '__main__':
     path_Midjourney = '/nobackup/thieu/UniversalFakeDetect/datasets_Dalle_and_others/GenImage/Midjourney/imagenet_midjourney/train/ai'
     path_stable_diff_v_1_4 = '/nobackup/thieu/UniversalFakeDetect/datasets_Dalle_and_others/GenImage/stable_diffusion_v_1_4/imagenet_ai_0419_sdv4/train/ai'
     path_stable_diff_v_1_5 = '/nobackup/thieu/UniversalFakeDetect/datasets_Dalle_and_others/GenImage/stable_diffusion_v_1_5/imagenet_ai_0424_sdv5/train/ai'
+    path_Dalle2 = '/nobackup/thieu/UniversalFakeDetect/datasets_Dalle_and_others/others/dalle2_synthbuster_1k'
 
     real_path = '/nobackup/thieu/UniversalFakeDetect/datasets_Dalle_and_others/imagenet/ILSVRC/Data/CLS-LOC/test'
     
     Dalle_test_path = '/nobackup/thieu/UniversalFakeDetect/datasets_Dalle_and_others/Dalle/dalle3_synthbuster_1k'
+
     others_test_path = '/nobackup/thieu/UniversalFakeDetect/datasets_Dalle_and_others/others/fake'
     #directories = list_directories(others_test_path)
     #directories = [Dalle_test_path]
-    directories = [path_ADM]
+    directories = [path_Dalle2]
     #directories = [path_ADM,path_BigGAN, path_glide, path_VQDM, path_wukong, path_Midjourney, path_stable_diff_v_1_4, path_stable_diff_v_1_5]
     #print(directories)
     
@@ -137,7 +139,7 @@ if __name__ == '__main__':
     print(f"Using device: {device}")
 
     # Set save directory
-    save_dir = './extracted_features_mae'
+    save_dir = './extracted_features/test'
 
 
     for data_path in directories:
@@ -147,10 +149,10 @@ if __name__ == '__main__':
         data_loader = create_feature_dataloader(data_path=data_path, model= model_name, batch_size=32, num_workers=4)
 
         # initialize model, extract features and save feature
-        #save_file = f"{os.path.basename(data_path)}.npy"
+        save_file = f"{os.path.basename(data_path)}.npy"
         
-        folder_name = data_path.split('/')[-4] 
-        save_file = f"{folder_name}.npy"
+        #folder_name = data_path.split('/')[-4] 
+        #save_file = f"{folder_name}.npy"
         
         #save_file = "imagenet.npy"
         save_path = os.path.join(save_dir, save_file)
